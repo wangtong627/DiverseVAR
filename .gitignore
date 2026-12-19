@@ -1,0 +1,18 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.ipynb_checkpoints/
+# checkpoints, data and outputs are never committed
+weights/
+checkpoints/
+data/
+outputs/
+output/
+third_party/
+*.pth
+*.pt
+*.bin
+*.safetensors
+*.ckpt
+*.mp4
+*.log

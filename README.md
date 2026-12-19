@@ -1,12 +1,18 @@
 <div align="center">
 <h1> 🌟 DiverseVAR </h1>
-<h3>Diversity Has Always Been There in Your Visual Autoregressive Models</h3>
+<h3>Hidden in Plain Sight: Recovering Latent Generative Diversity in Visual Autoregressive Models</h3>
 
-[Tong Wang](https://wangtong627.github.io/)<sup>1,2</sup>, [Guanyu Yang](https://cs.seu.edu.cn/gyyang/main.htm)<sup>1</sup>, [Nian Liu](https://sites.google.com/site/liunian228/)<sup>2</sup>, [Kai Wang](https://wangkai930418.github.io/)<sup>3</sup>, [Yaxing Wang](https://yaxingwang.github.io/)<sup>4</sup>, [Abdelrahman M Shaker](https://amshaker.github.io/)<sup>2</sup>,
+[Tong Wang](https://wangtong627.github.io/)<sup>1,2,†</sup>, [Senmao Li](https://sen-mao.github.io/)<sup>2,3,†</sup>, [Guanyu Yang](https://cs.seu.edu.cn/gyyang/main.htm)<sup>1,*</sup>, [Nian Liu](https://sites.google.com/site/liunian228/)<sup>2</sup>, [Kai Wang](https://wangkai930418.github.io/)<sup>4,5</sup>,
 <br>
-[Salman Khan](https://salman-h-khan.github.io/)<sup>2</sup>, [Fahad Shahbaz Khan](https://sites.google.com/view/fahadkhans/home)<sup>2</sup>, [Senmao Li](https://sen-mao.github.io/)<sup>4,2</sup>
+[Yaxing Wang](https://yaxingwang.github.io/)<sup>6,*</sup>, [Abdelrahman M Shaker](https://amshaker.github.io/)<sup>2</sup>, [Salman Khan](https://salman-h-khan.github.io/)<sup>2,7</sup>, [Fahad Shahbaz Khan](https://sites.google.com/view/fahadkhans/home)<sup>2,8</sup>
 
-<sup>1</sup> Southeast University, <sup>2</sup> MBZUAI, <sup>3</sup> City University of Hong Kong, <sup>4</sup> Nankai University
+<sup>1</sup> Southeast University, <sup>2</sup> MBZUAI, <sup>3</sup> Nankai University, <sup>4</sup> City University of Hong Kong (Dongguan), <sup>5</sup> City University of Hong Kong,
+<br>
+<sup>6</sup> Jilin University, <sup>7</sup> Australian National University, <sup>8</sup> Linköping University
+
+<sup>†</sup> Equal contribution &nbsp; <sup>*</sup> Corresponding authors
+
+**ICLR 2027**
 
 [![arXiv](assets/badges/arxiv.svg)](https://arxiv.org/abs/2511.17074)
 [![Website](assets/badges/website.svg)](https://wangtong627.github.io/DiverseVAR)
@@ -18,7 +24,7 @@
 
 ## 📣 Announcement
 
-The model codes will be released soon. Stay tuned! 🚀
+* **[2026/12]** DiverseVAR is accepted to **ICLR 2027**. The code for Infinity (text-to-image) and InfinityStar (text-to-video) is released, together with all evaluation scripts. 🚀
 
 
 ## 💡 Introduction
@@ -87,14 +93,53 @@ The table below demonstrates that our DiverseVAR significantly improves diversit
 $\uparrow$: Higher is better. $\downarrow$: Lower is better.
 
 
+## 🚀 Code
+
+| Folder | Model | Task | Based on |
+| :---: | :---: | :---: | :---: |
+| [`infinity/`](infinity/) | Infinity-2B / 8B | text-to-image (main paper) | [FoundationVision/Infinity](https://github.com/FoundationVision/Infinity) |
+| [`infinitystar/`](infinitystar/) | InfinityStar-8B 480p | text-to-video (Appendix) | [FoundationVision/InfinityStar](https://github.com/FoundationVision/InfinityStar) |
+
+Each folder is a self-contained copy of the official inference code with DiverseVAR added; see its README for the
+environment, checkpoints, and commands (checkpoints are not included in this repository). The operators are in
+`infinity/utils/diversevar.py`, and the model changes only in a few lines marked `DiverseVAR` in
+`infinity/models/infinity.py`. With DiverseVAR disabled, the code reproduces the official outputs exactly.
+
+```bash
+cd infinity
+python tools/run_infinity.py --pn 1M --model_type infinity_2b --model_path weights/infinity_2b_reg.pth \
+  --vae_type 32 --vae_path weights/infinity_vae_d32reg.pth --text_encoder_ckpt weights/flan-t5-xl \
+  --add_lvl_embeding_only_first_block 1 --rope2d_each_sa_layer 1 --rope2d_normalized_by_hw 2 \
+  --use_scale_schedule_embedding 0 --use_bit_label 1 --cfg 4 --tau 1 --cfg_insertion_layer 0 \
+  --prompt "a photo of a corgi on the beach" --seed 0 --save_file outputs/diversevar.jpg --diversevar 1
+```
+
+The code uses the notation of the paper: SSR $\hat{\sigma}=\alpha e^{-\beta\sigma}\sigma$ and SAR $\tilde{\sigma}=\hat{\alpha} e^{\hat{\beta}\hat{\sigma}}\hat{\sigma}$.
+
+| Paper | Code (`DiverseVARConfig` / flag) | Infinity default | InfinityStar default |
+| :---: | :---: | :---: | :---: |
+| $\alpha$ (SSR) | `alpha` / `--dv_alpha` | 1.0 | 1.0 |
+| $\beta$ (SSR) | `beta` / `--dv_beta` | 0.01 | 0.80 (normalized) |
+| $\hat{\alpha}$ (SAR) | `alpha_hat` / `--dv_alpha_hat` | 1.0 | 1.0 |
+| $\hat{\beta}$ (SAR) | `beta_hat` / `--dv_beta_hat` | 0.001 | 0.040 (normalized) |
+| scales $l_i$ | `scale_indices` / `--dv_scales` (0-based) | 2, 3 (the 4×4 and 6×6 scales) | 2 to 6 of the first clip |
+| blocks $b_i$ | `block_chunks` / `--dv_blocks` | all 8 chunks | all chunks |
+| $\sigma/\sigma_{\max}$ | `normalize` / `--dv_normalize` | off | on |
+
+
 ## 📄 Citation
 
 Please cite our paper if you find this work useful for your research:
 
 ```bibtex
-@article{wang2025diversity,
-  title={Diversity Has Always Been There in Your Visual Autoregressive Models},
-  author={Wang, Tong and Yang, Guanyu and Liu, Nian and Wang, Kai and Wang, Yaxing and Shaker, Abdelrahman M and Khan, Salman and Khan, Fahad Shahbaz and Li, Senmao},
-  journal={arXiv preprint arXiv:2511.17074},
-  year={2025}
+@inproceedings{wang2027hidden,
+  title={Hidden in Plain Sight: Recovering Latent Generative Diversity in Visual Autoregressive Models},
+  author={Wang, Tong and Li, Senmao and Yang, Guanyu and Liu, Nian and Wang, Kai and Wang, Yaxing and Shaker, Abdelrahman M and Khan, Salman and Khan, Fahad Shahbaz},
+  booktitle={International Conference on Learning Representations (ICLR)},
+  year={2027}
 }
+```
+
+## 📜 License
+
+MIT (see [LICENSE](LICENSE)). `infinity/` and `infinitystar/` contain code from Infinity and InfinityStar (MIT, Copyright (c) 2025 FoundationVision).
