@@ -6,9 +6,7 @@
 <br>
 [Yaxing Wang](https://yaxingwang.github.io/)<sup>6,*</sup>, [Abdelrahman M Shaker](https://amshaker.github.io/)<sup>2</sup>, [Salman Khan](https://salman-h-khan.github.io/)<sup>2,7</sup>, [Fahad Shahbaz Khan](https://sites.google.com/view/fahadkhans/home)<sup>2,8</sup>
 
-<sup>1</sup> Southeast University, <sup>2</sup> MBZUAI, <sup>3</sup> Nankai University, <sup>4</sup> City University of Hong Kong (Dongguan), <sup>5</sup> City University of Hong Kong,
-<br>
-<sup>6</sup> Jilin University, <sup>7</sup> Australian National University, <sup>8</sup> Linköping University
+<sup>1</sup> Southeast University, <sup>2</sup> MBZUAI, <sup>3</sup> Nankai University, <sup>4</sup> City University of Hong Kong (Dongguan), <sup>5</sup> City University of Hong Kong, <sup>6</sup> Jilin University, <sup>7</sup> Australian National University, <sup>8</sup> Linköping University
 
 <sup>†</sup> Equal contribution &nbsp; <sup>*</sup> Corresponding authors
 
