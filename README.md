@@ -2,13 +2,13 @@
 <h1> 🌟 DiverseVAR </h1>
 <h3>Hidden in Plain Sight: Recovering Latent Generative Diversity in Visual Autoregressive Models</h3>
 
-[Tong Wang](https://wangtong627.github.io/)<sup>1,2,†</sup>, [Senmao Li](https://sen-mao.github.io/)<sup>2,3,†</sup>, [Guanyu Yang](https://cs.seu.edu.cn/gyyang/main.htm)<sup>1,*</sup>, [Nian Liu](https://sites.google.com/site/liunian228/)<sup>4</sup>, [Kai Wang](https://wangkai930418.github.io/)<sup>5,6</sup>,
+[Tong Wang](https://wangtong627.github.io/)<sup>1,2,†</sup>, [Senmao Li](https://sen-mao.github.io/)<sup>2,3,†</sup>, [Guanyu Yang](https://cs.seu.edu.cn/gyyang/main.htm)<sup>1,&#42;</sup>, [Nian Liu](https://sites.google.com/site/liunian228/)<sup>4</sup>, [Kai Wang](https://wangkai930418.github.io/)<sup>5,6</sup>,
 <br>
-[Yaxing Wang](https://yaxingwang.github.io/)<sup>7,*</sup>, [Abdelrahman M Shaker](https://amshaker.github.io/)<sup>2</sup>, [Salman Khan](https://salman-h-khan.github.io/)<sup>2,8</sup>, [Fahad Shahbaz Khan](https://sites.google.com/view/fahadkhans/home)<sup>2,9</sup>
+[Yaxing Wang](https://yaxingwang.github.io/)<sup>7,&#42;</sup>, [Abdelrahman M Shaker](https://amshaker.github.io/)<sup>2</sup>, [Salman Khan](https://salman-h-khan.github.io/)<sup>2,8</sup>, [Fahad Shahbaz Khan](https://sites.google.com/view/fahadkhans/home)<sup>2,9</sup>
 
 <sup>1</sup> Southeast University, <sup>2</sup> MBZUAI, <sup>3</sup> Nankai University, <sup>4</sup> WiSOMNi Co., LTD, <sup>5</sup> City University of Hong Kong (Dongguan), <sup>6</sup> City University of Hong Kong, <sup>7</sup> Jilin University, <sup>8</sup> Australian National University, <sup>9</sup> Linköping University
 
-<sup>†</sup> Equal contribution &nbsp; <sup>*</sup> Corresponding authors
+<sup>†</sup> Equal contribution &nbsp; <sup>&#42;</sup> Corresponding authors
 
 **ICLR 2027**
 
