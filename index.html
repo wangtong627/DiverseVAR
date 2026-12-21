@@ -465,7 +465,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
       <p class="prompt" id="vprompt" style="min-height:0;margin:0 0 10px"></p>
       <div class="vrow"><span class="vlab">Vanilla</span><div class="vgrid" id="vgridV"></div></div>
       <div class="vrow"><span class="vlab ours">+ DiverseVAR</span><div class="vgrid" id="vgridO"></div></div>
-      <p class="cap">InfinityStar-8B, 480p, 5 s, VBench prompts. Seeds 0–3 (left to right) are the same for both rows, without any selection. DiverseVAR varies pose, viewpoint, camera distance, and layout, while the vanilla videos share nearly the same composition.</p>
+      <p class="cap">InfinityStar-8B, 480p, 5 s, VBench prompts. Seeds 0–3 (left to right) are the same for both rows, without any seed selection. These clips use a <b>stronger setting for visualization</b> (β = 1.2, β̂ = 0.06); the paper's default, used for all numbers below, is β = 0.80, β̂ = 0.040. DiverseVAR varies viewpoint, camera distance, and layout, while the vanilla videos share nearly the same composition.</p>
     </div>
     <figure class="fig"><a class="zoom" href="static/video_infinitystar.jpg"><img src="static/video_infinitystar.jpg" alt="InfinityStar video" loading="lazy"></a>
     <figcaption>Frames 0, 40, and 80 of four more prompts, as in the paper.</figcaption></figure>
@@ -576,8 +576,8 @@ document.querySelectorAll('#viewSeg button').forEach(b=>b.onclick=()=>{
 });
 
 // ---- video comparison ----
-const VP=["a bear catching a salmon in its powerful jaws","In a still frame, a park bench with a view of the lake","a cow chewing cud while resting in a tranquil barn","A squirrel eating a burger.","an elephant spraying itself with water using its trunk to cool down","A raccoon is playing the electronic guitar."];
-const VS=["Bear","Lake bench","Cow","Squirrel","Elephant","Raccoon"];
+const VP=["In a still frame, a park bench with a view of the lake","a train crossing over a tall bridge","a cow chewing cud while resting in a tranquil barn","A raccoon is playing the electronic guitar.","a bear catching a salmon in its powerful jaws"];
+const VS=["Lake bench","Train","Cow","Raccoon","Bear"];
 const vchips=document.getElementById('vchips');
 function vshow(p){
   [...vchips.children].forEach((c,k)=>c.classList.toggle('on',k===p));
