@@ -1,7 +1,4 @@
 
-
-https://github.com/user-attachments/assets/b1773fd7-4913-40f7-a3c8-1191b8ee935e
-
 <div align="center">
 <h1> 🌟 DiverseVAR </h1>
 <h3>Hidden in Plain Sight: Recovering Latent Generative Diversity in Visual Autoregressive Models</h3>
@@ -35,12 +32,6 @@ https://github.com/user-attachments/assets/b1773fd7-4913-40f7-a3c8-1191b8ee935e
 
 https://github.com/user-attachments/assets/fbcf213f-1652-48ac-b04d-3fb31e093f0e
 
-
-<p align="center">
-    <a href="assets/video/DiverseVAR_promo_60s_16x9.mp4">
-        <img src="assets/video/poster.jpg" alt="DiverseVAR overview video (click to play)" width="80%">
-    </a>
-</p>
 <p align="center"><em>A 1-minute overview of DiverseVAR (click to play).</em></p>
 
 
