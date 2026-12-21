@@ -465,10 +465,10 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
       <p class="prompt" id="vprompt" style="min-height:0;margin:0 0 10px"></p>
       <div class="vrow"><span class="vlab">Vanilla</span><div class="vgrid" id="vgridV"></div></div>
       <div class="vrow"><span class="vlab ours">+ DiverseVAR</span><div class="vgrid" id="vgridO"></div></div>
-      <p class="cap">InfinityStar-8B, 480p, 5 s. Seeds 0–3 (left to right) are the same for both rows, without any selection. DiverseVAR varies pose, viewpoint, camera distance, and layout, while the vanilla videos share nearly the same composition.</p>
+      <p class="cap">InfinityStar-8B, 480p, 5 s, VBench prompts. Seeds 0–3 (left to right) are the same for both rows, without any selection. DiverseVAR varies pose, viewpoint, camera distance, and layout, while the vanilla videos share nearly the same composition.</p>
     </div>
     <figure class="fig"><a class="zoom" href="static/video_infinitystar.jpg"><img src="static/video_infinitystar.jpg" alt="InfinityStar video" loading="lazy"></a>
-    <figcaption>Frames 0, 40, and 80 of the same videos, as in the paper.</figcaption></figure>
+    <figcaption>Frames 0, 40, and 80 of four more prompts, as in the paper.</figcaption></figure>
     <p>SSR and SAR are applied to scales 2–6 of the first clip only (normalized, β = 0.80, β̂ = 0.040); the later clips follow the diversified first clip. 50 VBench prompts × 4 seeds:</p>
     <div class="tbl"><table>
       <tr><th>Frame</th><th>Method</th><th>LPIPS ↑</th><th>MSS ↓</th><th>Vendi ↑</th><th>DINO ↑</th><th>CLIP ↑</th><th>ImageReward ↑</th></tr>
@@ -576,8 +576,8 @@ document.querySelectorAll('#viewSeg button').forEach(b=>b.onclick=()=>{
 });
 
 // ---- video comparison ----
-const VP=["Vincent van Gogh is painting in the room","An epic tornado attacking above a glowing city at night, the tornado is made of smoke","a bus accelerating to gain speed","a red chair"];
-const VS=["Van Gogh","Tornado","Bus","Red chair"];
+const VP=["A squirrel eating a burger.","a bear catching a salmon in its powerful jaws","an elephant spraying itself with water using its trunk to cool down","a bird flying over a snowy forest","a bus accelerating to gain speed"];
+const VS=["Squirrel","Bear","Elephant","Bird","Bus"];
 const vchips=document.getElementById('vchips');
 function vshow(p){
   [...vchips.children].forEach((c,k)=>c.classList.toggle('on',k===p));
