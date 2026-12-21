@@ -576,8 +576,8 @@ document.querySelectorAll('#viewSeg button').forEach(b=>b.onclick=()=>{
 });
 
 // ---- video comparison ----
-const VP=["A squirrel eating a burger.","a bear catching a salmon in its powerful jaws","an elephant spraying itself with water using its trunk to cool down","a bird flying over a snowy forest","a bus accelerating to gain speed"];
-const VS=["Squirrel","Bear","Elephant","Bird","Bus"];
+const VP=["a bear catching a salmon in its powerful jaws","In a still frame, a park bench with a view of the lake","a cow chewing cud while resting in a tranquil barn","A squirrel eating a burger.","an elephant spraying itself with water using its trunk to cool down","A raccoon is playing the electronic guitar."];
+const VS=["Bear","Lake bench","Cow","Squirrel","Elephant","Raccoon"];
 const vchips=document.getElementById('vchips');
 function vshow(p){
   [...vchips.children].forEach((c,k)=>c.classList.toggle('on',k===p));
