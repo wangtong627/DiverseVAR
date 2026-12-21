@@ -23,6 +23,17 @@
 ## 📣 Announcement
 
 * **[2026/12]** DiverseVAR is accepted to **ICLR 2027**. The code for Infinity (text-to-image) and InfinityStar (text-to-video) is released, together with all evaluation scripts. 🚀
+* **[2026/12]** Released a 1-minute overview video of DiverseVAR.
+
+
+## 🎬 Video
+
+<p align="center">
+    <a href="assets/video/DiverseVAR_promo_60s_16x9.mp4">
+        <img src="assets/video/poster.jpg" alt="DiverseVAR overview video (click to play)" width="80%">
+    </a>
+</p>
+<p align="center"><em>A 1-minute overview of DiverseVAR (click to play).</em></p>
 
 
 ## 💡 Introduction
