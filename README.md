@@ -1,3 +1,7 @@
+
+
+https://github.com/user-attachments/assets/b1773fd7-4913-40f7-a3c8-1191b8ee935e
+
 <div align="center">
 <h1> 🌟 DiverseVAR </h1>
 <h3>Hidden in Plain Sight: Recovering Latent Generative Diversity in Visual Autoregressive Models</h3>
