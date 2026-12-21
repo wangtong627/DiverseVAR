@@ -122,6 +122,15 @@ pre code{background:none;padding:0;color:inherit}
 footer{margin-top:80px;border-top:1px solid var(--line);padding:28px 0 40px;font-size:.85rem;color:var(--muted)}
 footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 
+/* video grid */
+.vidbox{border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:18px 0;background:#fafbff}
+.vrow{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:center;margin:8px 0}
+.vlab{font-size:.8rem;font-weight:600;color:var(--muted)}
+.vlab.ours{color:var(--ours)}
+.vgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.vgrid video{width:100%;border-radius:8px;display:block;background:#000;aspect-ratio:16/9;object-fit:cover}
+@media (max-width:900px){.vrow{grid-template-columns:1fr}.vgrid{grid-template-columns:repeat(2,1fr)}}
+
 /* lightbox */
 #lb{position:fixed;inset:0;background:rgba(10,14,28,.88);display:none;z-index:50;align-items:center;justify-content:center;padding:28px;cursor:zoom-out}
 #lb.on{display:flex}
@@ -449,8 +458,15 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
   </div>
 
   <div class="pane on" id="b-video">
+    <div class="vidbox">
+      <div class="chips" id="vchips" style="margin-bottom:12px"></div>
+      <p class="prompt" id="vprompt" style="min-height:0;margin:0 0 10px"></p>
+      <div class="vrow"><span class="vlab">Vanilla</span><div class="vgrid" id="vgridV"></div></div>
+      <div class="vrow"><span class="vlab ours">+ DiverseVAR</span><div class="vgrid" id="vgridO"></div></div>
+      <p class="cap">InfinityStar-8B, 480p, 5 s. Seeds 0–3 (left to right) are the same for both rows, without any selection. DiverseVAR varies pose, viewpoint, camera distance, and layout, while the vanilla videos share nearly the same composition.</p>
+    </div>
     <figure class="fig"><a class="zoom" href="static/video_infinitystar.jpg"><img src="static/video_infinitystar.jpg" alt="InfinityStar video" loading="lazy"></a>
-    <figcaption>Text-to-video with InfinityStar-8B (480p, 5 s). Frames 0, 40, and 80 of four videos per prompt with identical seeds. DiverseVAR varies pose, viewpoint, camera distance, and layout.</figcaption></figure>
+    <figcaption>Frames 0, 40, and 80 of the same videos, as in the paper.</figcaption></figure>
     <p>SSR and SAR are applied to scales 2–6 of the first clip only (normalized, β = 0.80, β̂ = 0.040); the later clips follow the diversified first clip. 50 VBench prompts × 4 seeds:</p>
     <div class="tbl"><table>
       <tr><th>Frame</th><th>Method</th><th>LPIPS ↑</th><th>MSS ↓</th><th>Vendi ↑</th><th>DINO ↑</th><th>CLIP ↑</th><th>ImageReward ↑</th></tr>
@@ -556,6 +572,26 @@ document.querySelectorAll('#viewSeg button').forEach(b=>b.onclick=()=>{
   document.getElementById('stripV').style.display=v==='o'?'none':'';
   document.getElementById('stripO').style.display=v==='v'?'none':'';
 });
+
+// ---- video comparison ----
+const VP=["Vincent van Gogh is painting in the room","An epic tornado attacking above a glowing city at night, the tornado is made of smoke","a bus accelerating to gain speed","a red chair"];
+const VS=["Van Gogh","Tornado","Bus","Red chair"];
+const vchips=document.getElementById('vchips');
+function vshow(p){
+  [...vchips.children].forEach((c,k)=>c.classList.toggle('on',k===p));
+  document.getElementById('vprompt').innerHTML=`<b>Prompt</b> · “${VP[p]}”`;
+  for(const [id,m] of [['vgridV','v'],['vgridO','o']]){
+    const g=document.getElementById(id); g.innerHTML='';
+    for(let s=0;s<4;s++){const v=document.createElement('video');
+      Object.assign(v,{src:`static/video/p${p}_${m}_s${s}.mp4`,muted:true,loop:true,autoplay:true,playsInline:true,preload:'auto'});
+      v.setAttribute('playsinline','');v.title=`seed ${s}`;g.appendChild(v);}
+  }
+  // keep the 8 videos in sync
+  const all=document.querySelectorAll('#b-video video');
+  Promise.all([...all].map(v=>new Promise(r=>v.addEventListener('canplaythrough',r,{once:true})))).then(()=>all.forEach(v=>{v.currentTime=0;v.play()}));
+}
+VS.forEach((s,i)=>{const b=document.createElement('button');b.className='chip';b.textContent=s;b.onclick=()=>vshow(i);vchips.appendChild(b)});
+vshow(0);
 
 // ---- tabs ----
 document.querySelectorAll('.tabs').forEach(g=>{
