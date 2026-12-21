@@ -247,8 +247,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
     <figcaption>Samples across all scales (top) and their DINO features (bottom).</figcaption>
   </figure>
   <figure class="fig">
-    <a class="zoom" href="static/fig/structure_freq.jpg"><img src="static/fig/structure_freq.jpg" alt="Structure evolution and frequency statistics" loading="lazy"></a>
-    <figcaption><b>Left:</b> structure changes over the scale steps. <b>Right:</b> relative log amplitude of frequency components at different scales. Structure forms mostly in the early scales.</figcaption>
+    <a class="zoom" href="static/fig/structure_freq.jpg" style="max-width:780px;margin:auto"><img src="static/fig/structure_freq.jpg" alt="Structure evolution and frequency statistics" loading="lazy"></a>
+    <figcaption style="text-align:center"><b>Left:</b> structure changes over the scale steps. <b>Right:</b> relative log amplitude of frequency components at different scales. Structure forms mostly in the early scales.</figcaption>
   </figure>
 </section>
 
@@ -271,11 +271,11 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
     <figcaption>Zeroing the pivotal (top) or auxiliary (bottom) tokens at all scales except the first (columns 1–12), with the vanilla result in the last column.</figcaption></figure>
   </div>
   <div class="pane" id="ana-stats">
-    <figure class="fig"><a class="zoom" href="static/fig/zeroing_stats.jpg"><img src="static/fig/zeroing_stats.jpg" alt="Structural and semantic evaluation" loading="lazy"></a>
-    <figcaption>Structural (left) and semantic (right) evaluation when the pivotal and auxiliary tokens are zeroed out.</figcaption></figure>
+    <figure class="fig"><a class="zoom" href="static/fig/zeroing_stats.jpg" style="max-width:780px;margin:auto"><img src="static/fig/zeroing_stats.jpg" alt="Structural and semantic evaluation" loading="lazy"></a>
+    <figcaption style="text-align:center">Structural (left) and semantic (right) evaluation when the pivotal and auxiliary tokens are zeroed out.</figcaption></figure>
   </div>
   <div class="pane" id="ana-svd">
-    <figure class="fig"><a class="zoom" href="static/fig/singular.jpg" style="max-width:760px;margin:auto"><img src="static/fig/singular.jpg" alt="Dominant singular values" loading="lazy"></a>
+    <figure class="fig"><a class="zoom" href="static/fig/singular.jpg" style="max-width:620px;margin:auto"><img src="static/fig/singular.jpg" alt="Dominant singular values" loading="lazy"></a>
     <figcaption style="text-align:center">The dominant singular values correspond to the pivotal component and influence diversity.</figcaption></figure>
   </div>
 </section>
@@ -403,7 +403,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
   <div class="pane" id="r-samp">
     <p>Raising the sampling temperature τ, changing top-p, or lowering CFG barely improves diversity. DiverseVAR reaches a diversity level that
     none of these baselines attain; a milder setting (β = 0.007) matches the GenEval of τ = 3 with clearly higher diversity.</p>
-    <figure class="fig"><a class="zoom" href="static/fig/tradeoff.jpg" style="max-width:820px;margin:auto"><img src="static/fig/tradeoff.jpg" alt="Diversity-quality trade-off" loading="lazy"></a>
+    <figure class="fig"><a class="zoom" href="static/fig/tradeoff.jpg" style="max-width:700px;margin:auto"><img src="static/fig/tradeoff.jpg" alt="Diversity-quality trade-off" loading="lazy"></a>
     <figcaption style="text-align:center">Diversity–quality trade-off on Infinity-2B: GenEval (x) vs. DINO structural distance (left) or LPIPS (right).</figcaption></figure>
     <div class="tbl"><table>
       <tr><th>Setting (Infinity-2B, 200 prompts × 10 seeds)</th><th>LPIPS ↑</th><th>MSS ↓</th><th>Vendi ↑</th><th>DINO ↑</th><th>CLIP ↑</th><th>GenEval ↑</th></tr>
