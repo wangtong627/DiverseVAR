@@ -1,583 +1,587 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>DiverseVAR: Hidden in Plain Sight: Recovering Latent Generative Diversity in Visual Autoregressive Models</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DiverseVAR · Hidden in Plain Sight: Recovering Latent Generative Diversity in Visual Autoregressive Models</title>
+<meta name="description" content="DiverseVAR (ICLR 2027): a training-free method that restores the per-prompt generative diversity of visual autoregressive models such as Infinity, HART, InfinityStar and VAR.">
+<link rel="icon" href="https://github.githubassets.com/favicons/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#151d34; --muted:#5b6478; --line:#e6e8ef; --soft:#f5f6fa;
+  --accent:#4f46e5; --accent-soft:#eef0ff; --ours:#e11d48; --ours-soft:#fff1f3;
+  --radius:14px; --maxw:1120px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:#fff;line-height:1.65;font-size:16px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+img{max-width:100%;display:block}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+h1,h2,h3{font-family:Manrope,sans-serif;letter-spacing:-.02em;line-height:1.2}
+b,strong{font-weight:600}
+code{font-family:"JetBrains Mono",monospace;font-size:.88em;background:var(--soft);padding:1px 5px;border-radius:5px}
 
-  <!-- 网页标签的小图标（favicon），请保证 DiverseVAR.png 在同一目录下 -->
-  <!-- <link rel="icon" type="image/png" href="DiverseVAR.png"> -->
-  <!-- <link rel="shortcut icon" type="image/png" href="DiverseVAR.png"> -->
-  <link rel="icon" href="https://github.githubassets.com/favicons/favicon.png">
+/* ---------- hero ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:48px;padding:56px 0 40px;align-items:start}
+.venue{font-family:Manrope;font-weight:800;color:var(--accent);font-size:1.35rem;letter-spacing:-.01em}
+.title{font-size:3.1rem;font-weight:800;margin:6px 0 10px}
+.title span{color:var(--ours)}
+.subtitle{font-family:Manrope;font-weight:700;font-size:1.3rem;margin:0 0 22px;color:#1f2a48}
+.authors{font-size:.97rem;line-height:1.9}
+.authors a{color:var(--ink);white-space:nowrap}
+.authors a:hover{color:var(--accent)}
+.authors sup,.affil sup{color:var(--accent);font-size:.68em;margin-left:1px}
+.affil{font-size:.8rem;color:var(--muted);margin:10px 0 22px;line-height:1.7}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border:1px solid var(--line);border-radius:10px;font-size:.9rem;font-weight:500;color:var(--ink);background:#fff;transition:.15s}
+.btn:hover{text-decoration:none;border-color:var(--accent);color:var(--accent);box-shadow:0 2px 10px rgba(79,70,229,.12)}
+.btn svg{width:16px;height:16px}
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-    body {
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      line-height: 1.6;
-      color: #222;
-      background-color: #fafafa;
-    }
-    a {
-      color: #0066cc;
-      text-decoration: none;
-    }
-    a:hover {
-      text-decoration: underline;
-    }
-    header {
-      padding: 32px 16px 24px;
-      border-bottom: 1px solid #eee;
-      background: #ffffff;
-    }
-    .container {
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 0 16px;
-    }
+/* ---------- interactive teaser ---------- */
+.demo-tag{font-family:Manrope;font-weight:700;font-size:1.05rem;text-align:center;margin:0 0 14px}
+.demo-tag em{font-style:normal;color:var(--accent)}
+.demo{border:1px solid var(--line);border-radius:var(--radius);padding:14px;background:linear-gradient(180deg,#fafbff,#fff);box-shadow:0 10px 30px rgba(21,29,52,.06)}
+.strip{position:relative;border-radius:10px;overflow:hidden}
+.strip img{width:100%}
+.strip .lab{position:absolute;left:10px;top:10px;font-size:.75rem;font-weight:600;padding:3px 10px;border-radius:99px;background:rgba(21,29,52,.75);color:#fff;backdrop-filter:blur(4px)}
+.strip.ours .lab{background:var(--ours)}
+.strip+.strip{margin-top:8px}
+.prompt{font-size:.88rem;color:var(--muted);margin:12px 2px 10px;min-height:2.6em}
+.prompt b{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;font-size:.8rem;cursor:pointer;font-family:inherit;color:var(--ink)}
+.chip:hover{border-color:var(--accent)}
+.chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:3px;background:var(--soft)}
+.seg button{border:0;background:transparent;font:inherit;font-size:.82rem;padding:6px 14px;border-radius:8px;cursor:pointer;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 
-    /* 原来的 .nav 样式已删除 */
+/* ---------- contents nav ---------- */
+.toc{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:none}
+.toc a{white-space:nowrap;padding:6px 12px;border-radius:8px;font-size:.88rem;color:var(--muted)}
+.toc a:hover,.toc a.on{background:var(--accent-soft);color:var(--accent);text-decoration:none}
 
-    .hero {
-      text-align: center;
-    }
-    .hero h1 {
-      font-size: 2.5rem;
-      margin: 8px 0;
-    }
-    .hero h3 {
-      font-size: 1.25rem;
-      font-weight: 500;
-      margin: 8px 0 16px;
-    }
-    .authors {
-      font-size: 0.95rem;
-      margin-bottom: 8px;
-    }
-    .affiliations {
-      font-size: 0.9rem;
-      color: #555;
-      margin-bottom: 12px;
-    }
-    .venue {
-      font-size: 1.05rem;
-      color: #c2410c;
-      margin-top: 4px;
-    }
-    .badges {
-      margin-top: 12px;
-    }
-    main {
-      padding: 24px 0 40px;
-    }
-    section {
-      margin-top: 40px;
-      background: #ffffff;
-      border-radius: 10px;
-      padding: 24px 20px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-    }
-    section h3 {
-      font-size: 1.1rem;
-      margin: 20px 0 6px;
-    }
-    section h2 {
-      margin-top: 0;
-      margin-bottom: 12px;
-      font-size: 1.4rem;
-      border-left: 4px solid #0070f3;
-      padding-left: 8px;
-    }
-    ul {
-      padding-left: 20px;
-    }
-    .figure {
-      text-align: center;
-      margin-top: 16px;
-      font-size: 0.9rem;
-      color: #555;
-    }
-    .figure img {
-      max-width: 100%;
-      border-radius: 8px;
-      border: 1px solid #eee;
-    }
-    
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 12px;
-      font-size: 0.9rem;
-    }
-    table thead {
-      background-color: #f3f4f6;
-    }
-    table th,
-    table td {
-      padding: 8px;
-      border: 1px solid #e5e7eb;
-    }
-    /* 第 1 列：Dataset，左对齐 */
-    table th:first-child,
-    table td:first-child {
-      text-align: left;
-    }
-    /* 第 2 列：Method，左对齐 */
-    table th:nth-child(2),
-    table td:nth-child(2) {
-      text-align: left;
-    }
-    /* 从第 3 列开始（数值列），目前设为左对齐，如果想右对齐把 left 改成 right */
-    table th:nth-child(n + 3),
-    table td:nth-child(n + 3) {
-      text-align: left;
-    }
-    
-    code, pre {
-      font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-      font-size: 0.85rem;
-      background-color: #f5f5f5;
-    }
-    pre {
-      padding: 12px;
-      border-radius: 6px;
-      overflow-x: auto;
-    }
-    footer {
-      text-align: center;
-      padding: 16px;
-      font-size: 0.8rem;
-      color: #777;
-    }
-    .pill-note {
-      font-size: 0.85rem;
-      color: #666;
-      margin-top: 4px;
-    }
+/* ---------- sections ---------- */
+section{padding:72px 0 8px}
+.eyebrow{font-size:.78rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+h2{font-size:2.1rem;font-weight:800;margin:0 0 18px}
+h3{font-size:1.25rem;font-weight:700;margin:36px 0 10px}
+.lead{font-size:1.08rem;color:#2c3550;max-width:860px}
+.callout{background:var(--soft);border-radius:var(--radius);padding:22px 26px;margin:24px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;background:#fff}
+.card h4{font-family:Manrope;margin:0 0 6px;font-size:1.05rem}
+.card p{margin:0;color:var(--muted);font-size:.93rem}
+.num{font-family:Manrope;font-weight:800;font-size:2rem;color:var(--accent);line-height:1.1}
+.num.r{color:var(--ours)}
+.fig{margin:22px 0}
+.fig a.zoom{display:block;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.fig a.zoom:hover{box-shadow:0 6px 24px rgba(21,29,52,.1)}
+.fig figcaption,.cap{font-size:.86rem;color:var(--muted);margin-top:10px}
+.fig figcaption b{color:var(--ink)}
+.formula{font-family:"JetBrains Mono",monospace;font-size:.95rem;background:#fff;border:1px dashed #c7cbe0;border-radius:10px;padding:10px 14px;margin:12px 0;display:inline-block}
+.tag{display:inline-block;font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin-right:6px}
+.tag.r{background:var(--ours-soft);color:var(--ours)}
 
-    @media (max-width: 600px) {
-      .hero h1 {
-        font-size: 2rem;
-      }
-      .hero h3 {
-        font-size: 1.05rem;
-      }
-    }
-    
-  </style>
+/* tabs */
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 6px}
+.tab{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 14px;font:inherit;font-size:.88rem;cursor:pointer;color:var(--muted)}
+.tab:hover{border-color:var(--accent)}
+.tab.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.pane{display:none}
+.pane.on{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+
+/* tables */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}
+th,td{padding:9px 12px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:var(--soft);font-weight:600;font-size:.8rem;color:#38405a}
+td:first-child,th:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+tr.ours td{background:var(--ours-soft)}
+tr.ours td:nth-child(-n+2){font-weight:600}
+tr.grp td{background:#fafbfd;font-weight:600;font-size:.8rem;color:var(--muted)}
+td.best{font-weight:700;color:var(--ours)}
+.note{font-size:.8rem;color:var(--muted)}
+
+/* code + bib */
+pre{background:#0f172a;color:#e2e8f0;border-radius:12px;padding:18px 20px;overflow-x:auto;font-family:"JetBrains Mono",monospace;font-size:.82rem;line-height:1.6;margin:0}
+pre code{background:none;padding:0;color:inherit}
+.codebox{position:relative;margin:16px 0}
+.copy{position:absolute;top:10px;right:10px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;border-radius:8px;font:inherit;font-size:.78rem;padding:4px 10px;cursor:pointer}
+.copy:hover{color:#fff}
+
+footer{margin-top:80px;border-top:1px solid var(--line);padding:28px 0 40px;font-size:.85rem;color:var(--muted)}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+
+/* lightbox */
+#lb{position:fixed;inset:0;background:rgba(10,14,28,.88);display:none;z-index:50;align-items:center;justify-content:center;padding:28px;cursor:zoom-out}
+#lb.on{display:flex}
+#lb img{max-height:100%;max-width:100%;object-fit:contain;border-radius:8px}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;gap:32px;padding-top:36px}
+  .title{font-size:2.4rem}
+  .grid2,.grid3{grid-template-columns:1fr}
+  h2{font-size:1.7rem}
+}
+</style>
 </head>
 <body>
-  <header>
-    <div class="container">
-      <!-- 顶部导航已删除 -->
 
-      <!-- 项目标题 & 作者信息 -->
-      <div class="hero">
-        <h1>🌟 DiverseVAR</h1>
-        <h3>Hidden in Plain Sight: Recovering Latent Generative Diversity in Visual Autoregressive Models</h3>
+<!-- ======================= HERO ======================= -->
+<header class="wrap" id="top">
+  <div class="hero">
+    <div>
+      <div class="venue">ICLR 2027</div>
+      <h1 class="title">Diverse<span>VAR</span></h1>
+      <p class="subtitle">Hidden in Plain Sight: Recovering Latent Generative Diversity in Visual Autoregressive Models</p>
 
-        <div class="authors">
-          <a href="https://wangtong627.github.io/">Tong Wang</a><sup>1,2,†</sup>,
-          <a href="https://sen-mao.github.io/">Senmao Li</a><sup>2,3,†</sup>,
-          <a href="https://cs.seu.edu.cn/gyyang/main.htm">Guanyu Yang</a><sup>1,*</sup>,
-          <a href="https://sites.google.com/site/liunian228/">Nian Liu</a><sup>4</sup>,
-          <a href="https://wangkai930418.github.io/">Kai Wang</a><sup>5,6</sup>,
-          <br>
-          <a href="https://yaxingwang.github.io/">Yaxing Wang</a><sup>7,*</sup>,
-          <a href="https://amshaker.github.io/">Abdelrahman M Shaker</a><sup>2</sup>,
-          <a href="https://salman-h-khan.github.io/">Salman Khan</a><sup>2,8</sup>,
-          <a href="https://sites.google.com/view/fahadkhans/home">Fahad Shahbaz Khan</a><sup>2,9</sup>
-        </div>
+      <div class="authors">
+        <a href="https://wangtong627.github.io/">Tong Wang</a><sup>1,2,†</sup>&ensp;
+        <a href="https://sen-mao.github.io/">Senmao Li</a><sup>2,3,†</sup>&ensp;
+        <a href="https://cs.seu.edu.cn/gyyang/main.htm">Guanyu Yang</a><sup>1,*</sup>&ensp;
+        <a href="https://sites.google.com/site/liunian228/">Nian Liu</a><sup>4</sup>&ensp;
+        <a href="https://wangkai930418.github.io/">Kai Wang</a><sup>5,6</sup>&ensp;
+        <a href="https://yaxingwang.github.io/">Yaxing Wang</a><sup>7,*</sup>&ensp;
+        <a href="https://amshaker.github.io/">Abdelrahman M Shaker</a><sup>2</sup>&ensp;
+        <a href="https://salman-h-khan.github.io/">Salman Khan</a><sup>2,8</sup>&ensp;
+        <a href="https://sites.google.com/view/fahadkhans/home">Fahad Shahbaz Khan</a><sup>2,9</sup>
+      </div>
+      <div class="affil">
+        <sup>1</sup>Southeast University&ensp; <sup>2</sup>MBZUAI&ensp; <sup>3</sup>Nankai University&ensp;
+        <sup>4</sup>WiSOMNi Co., LTD&ensp; <sup>5</sup>City University of Hong Kong (Dongguan)&ensp;
+        <sup>6</sup>City University of Hong Kong&ensp; <sup>7</sup>Jilin University&ensp;
+        <sup>8</sup>Australian National University&ensp; <sup>9</sup>Linköping University<br>
+        <sup>†</sup>Equal contribution&ensp; <sup>*</sup>Corresponding authors
+      </div>
 
-        <div class="affiliations">
-          <sup>1</sup> Southeast University &nbsp;·&nbsp;
-          <sup>2</sup> MBZUAI &nbsp;·&nbsp;
-          <sup>3</sup> Nankai University &nbsp;·&nbsp;
-          <sup>4</sup> WiSOMNi Co., LTD &nbsp;·&nbsp;
-          <sup>5</sup> City University of Hong Kong (Dongguan) &nbsp;·&nbsp;
-          <sup>6</sup> City University of Hong Kong
-          <br>
-          <sup>7</sup> Jilin University &nbsp;·&nbsp;
-          <sup>8</sup> Australian National University &nbsp;·&nbsp;
-          <sup>9</sup> Linköping University
-          <br>
-          <sup>†</sup> Equal contribution &nbsp;·&nbsp; <sup>*</sup> Corresponding authors
-        </div>
-
-        <div class="venue"><strong>ICLR 2027</strong></div>
-
-        <div class="badges">
-          <!-- arXiv badge -->
-          <a href="https://arxiv.org/abs/2511.17074" target="_blank" rel="noopener">
-            <img src="https://img.shields.io/badge/arXiv-2511.17074-red" alt="arXiv 2511.17074">
-          </a>
-
-          <!-- ICLR badge -->
-          <img src="https://img.shields.io/badge/ICLR-2027-1f6feb" alt="ICLR 2027">
-
-          <!-- GitHub Repo badge -->
-          <a href="https://github.com/wangtong627/DiverseVAR" target="_blank" rel="noopener">
-            <img src="https://img.shields.io/badge/Code-Repository-F9D371?logo=github" alt="GitHub Repo">
-          </a>
-        </div>
+      <div class="btns">
+        <a class="btn" href="https://arxiv.org/pdf/2511.17074"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>Paper</a>
+        <a class="btn" href="https://arxiv.org/abs/2511.17074"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>arXiv</a>
+        <a class="btn" href="https://github.com/wangtong627/DiverseVAR"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.9 1.3 1.9 1.3 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.300-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.300 5 18.300 5c.7 1.7.3 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>Code</a>
+        <a class="btn" href="#citation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 4c-2 0-3 1-3 3v3c0 1-1 2-2 2 1 0 2 1 2 2v3c0 2 1 3 3 3M16 4c2 0 3 1 3 3v3c0 1 1 2 2 2-1 0-2 1-2 2v3c0 2-1 3-3 3"/></svg>BibTeX</a>
       </div>
     </div>
-  </header>
 
-  <main>
-    <div class="container">
-
-      <!-- Teaser -->
-      <section id="teaser">
-        <div class="figure" style="margin-top:0">
-          <img src="static/teaser.jpg" alt="DiverseVAR teaser">
-          <div>
-            Multiple samples from the vanilla VAR models (1st, 3rd, 5th, and 7th rows) and our DiverseVAR
-            (2nd, 4th, 6th, and 8th rows), using identical random seeds. The vanilla Infinity models (1st, 3rd, and 5th rows)
-            show limited per-prompt diversity, while our method produces more diverse outputs for both Infinity and HART
-            (7th and 8th rows) and keeps strong image–text alignment.
-          </div>
+    <div>
+      <p class="demo-tag"><em>Same prompt, same seeds</em> — far more diverse samples</p>
+      <div class="demo">
+        <div class="seg" id="viewSeg" style="margin-bottom:10px">
+          <button data-v="both" class="on">Side by side</button>
+          <button data-v="v">Vanilla</button>
+          <button data-v="o">DiverseVAR</button>
         </div>
-        <p class="pill-note" style="text-align:center">
-          Prompts: “A man in a clown mask eating a donut”, “A cat wearing a Halloween costume”,
-          “Golden Gate Bridge at sunset, glowing sky, ...”, “A palace under the sunset”, “A cool astronaut floating in space”,
-          “A cat riding a skateboard down a hill”, “A bear wearing sunglasses on a sunny day”, and “A cat sitting on a window ledge watching rain”.
-        </p>
-      </section>
-
-      <!-- Abstract -->
-      <section id="abstract">
-        <h2>📝 Abstract</h2>
-        <p>
-          Visual Autoregressive (VAR) models have recently garnered significant attention for their innovative next-scale
-          prediction paradigm, offering notable advantages in both inference efficiency and image quality compared to
-          traditional multi-step autoregressive (AR) and diffusion models. However, despite their efficiency, mainstream
-          text-to-image VAR models such as Infinity often suffer from the <strong>diversity collapse</strong>, i.e., a reduction
-          in per-prompt output variability, analogous to that observed in few-step distilled diffusion models.
-          In this paper, we introduce <strong>DiverseVAR</strong>, a simple yet effective approach that restores the generative
-          diversity of VAR models <strong>without requiring any additional training</strong>. Our analysis reveals the pivotal
-          component of the feature map as a key factor governing diversity formation at early scales. By suppressing the
-          pivotal component in the model input and amplifying it in the model output, DiverseVAR effectively unlocks the
-          inherent generative potential of VAR models while preserving high-fidelity synthesis. Empirical results demonstrate
-          that our approach substantially enhances generative diversity with only negligible performance influences.
-        </p>
-      </section>
-
-      <!-- Introduction -->
-      <section id="intro">
-        <h2>💡 Introduction</h2>
-        <p>
-          We introduce <strong>DiverseVAR</strong>, a simple yet highly effective approach to restore the
-          <strong>generative diversity</strong> of <strong>Visual Autoregressive (VAR)</strong> models
-          <strong>without any additional training</strong>.
-        </p>
-
-        <p>
-          Despite their advantages in inference efficiency and image quality, VAR models frequently suffer from
-          the well-known <strong>"diversity collapse"</strong>, leading to a reduction in output variability,
-          analogous to that observed in few-step distilled diffusion models. Through a thorough analysis of
-          pre-trained VAR models, we found that:
-        </p>
-
-        <ul>
-          <li><strong>Structure formation predominantly occurs in the early scales</strong>.</li>
-          <li><strong>Diversity is primarily governed by a "pivotal component" within these early scales</strong>.</li>
-        </ul>
-
-        <p>
-          DiverseVAR leverages these findings by strategically intervening on the pivotal components during the
-          inference process to unlock the inherent generative potential of VAR models.
-        </p>
-      </section>
-
-      <!-- Method -->
-      <section id="method">
-        <h2>🛠️ Method Overview</h2>
-        <p>
-          The DiverseVAR framework introduces two complementary, training-free regularization steps during
-          inference, both focusing on the manipulation of the pivotal components:
-        </p>
-
-        <ol>
-          <li>
-            <strong>Soft-Suppression Regularization (SSR):</strong>
-            <ul>
-              <li>Applied to the model's <strong>input feature map</strong> at early scales: <code>σ̂ = α · exp(−β σ) · σ</code>.</li>
-              <li>Mitigates diversity collapse by suppressing the dominant singular values (our proxy for the pivotal component).</li>
-            </ul>
-          </li>
-          <li>
-            <strong>Soft-Amplification Regularization (SAR):</strong>
-            <ul>
-              <li>Applied to the model's <strong>output feature map</strong>: <code>σ̃ = α̂ · exp(β̂ σ̂) · σ̂</code>.</li>
-              <li>Aims to further promote controlled diversity and improve image-text alignment, especially for numerical attributes.</li>
-            </ul>
-          </li>
-        </ol>
-
-        <p>
-          This training-free framework effectively boosts generative diversity while maintaining high-fidelity
-          synthesis and faithful semantic alignment.
-        </p>
-
-        <!-- DiverseVAR 总体框架示意图 -->
-        <div class="figure">
-          <img src="static/framework.jpg" alt="The overall framework of DiverseVAR">
-          <div>
-            Figure 1. The overall framework of DiverseVAR. Diversity is encouraged at early scales,
-            while the standard VAR inference process is preserved at later scales.
-          </div>
-        </div>
-      </section>
-
-      <!-- Qualitative -->
-      <section id="qualitative">
-      <h2>🖼️ Qualitative Results</h2>
-      <p>
-        Additional comparisons beyond the teaser: the vanilla VAR models (1st and 3rd rows) and our DiverseVAR (2nd and 4th rows).
-        Our method produces a wider variety of realistic images while preserving high quality and strong text–image alignment.
-      </p>
-    
-      <!-- Supplemental Figure 3 (S1) -->
-      <div class="figure">
-        <img src="sup_figure1_main_samples_a_compressed.png" alt="Additional diversity comparison A">
-        <div>
-          Figure 2. Additional diversity comparison. Our results demonstrate superior diversity.
-        </div>
+        <div class="strip" id="stripV"><img id="imgV" src="static/cmp/p0_v.jpg" alt="Vanilla samples"><span class="lab" id="labV">Infinity-2B</span></div>
+        <div class="strip ours" id="stripO"><img id="imgO" src="static/cmp/p0_o.jpg" alt="DiverseVAR samples"><span class="lab">+ DiverseVAR</span></div>
+        <p class="prompt" id="promptTxt"></p>
+        <div class="chips" id="chips"></div>
       </div>
-    
-      <p class="pill-note">
-        Prompts used in Figure 2: “A very cute cat near a bunch of birds”, “A cat standing on a hill”,
-        “A photo of a cute rabbit holding a cup of coffee in a cafe”, “A cinematic shot of a little pig priest wearing sunglasses”,
-        “A dog covered in vines”, and “Cute grey cat, digital oil painting by Monet”.
-      </p>
-    
-    
-      <!-- Supplemental Figure 4 (S2) -->
-      <div class="figure">
-        <img src="sup_figure1_main_samples_b_compressed.png" alt="Additional diversity comparison B">
-        <div>
-          Figure 3. Additional diversity comparison. Our results demonstrate superior diversity.
-        </div>
-      </div>
-    
-      <p class="pill-note">
-        Prompts used in Figure 3: “Editorial photoshoot of an old woman, high fashion 2000s fashion”,
-        “An astronaut riding a horse on the moon, oil painting by Van Gogh”,
-        “Full body shot, a French woman, photography, French streets”, “A boy and a girl fall in love”,
-        “An abstract portrait of a pensive face, rendered in cool shades of blues, purples, and grays”,
-        and “Cute boy, hair looking up to the stars, snow, beautiful lighting, painting style by Abe Toshiyuki”.
-      </p>
-    
-    
-      <!-- Supplemental Figure 5 (S3) -->
-      <div class="figure">
-        <img src="sup_figure1_main_samples_c_compressed.png" alt="Additional diversity comparison C">
-        <div>
-          Figure 4. Additional diversity comparison. Our results demonstrate superior diversity.
-        </div>
-      </div>
-    
-      <p class="pill-note">
-        Prompts used in Figure 4: “A table with a light on over it”, “A library filled with warm yellow light”,
-        “A villa standing on a hill”, “A train crossing a bridge over a canyon”,
-        “A bridge stretching over a calm river”, and “A temple surrounded by flowers”.
-      </p>
-    
-    </section>
+    </div>
+  </div>
+</header>
 
-      <!-- Quantitative -->
-      <section id="quantitative">
-        <h2>📊 Quantitative Results</h2>
-        <h3>COCO benchmarks</h3>
-        <p>
-          The table below demonstrates that our DiverseVAR significantly improves diversity metrics
-          (<em>Recall ↑</em>, <em>Cov. ↑</em>, <em>FID ↓</em>) while maintaining comparable
-          <em>CLIPScore (CLIP ↑)</em>
-          on the COCO2014-30K and COCO2017-5K benchmarks, for HART, Infinity-2B, and Infinity-8B.
-        </p>
+<nav class="toc" aria-label="Page contents">
+  <div class="wrap">
+    <a href="#abstract">Abstract</a>
+    <a href="#motivation">Motivation</a>
+    <a href="#analysis">Analysis</a>
+    <a href="#method">Method</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#results">Results</a>
+    <a href="#beyond">Beyond Infinity</a>
+    <a href="#code">Code</a>
+    <a href="#citation">Citation</a>
+  </div>
+</nav>
 
-        <table>
-          <thead>
-            <tr>
-              <th>Dataset</th>
-              <th>Method</th>
-              <th>Recall ↑</th>
-              <th>Cov. ↑</th>
-              <th>FID ↓</th>
-              <th>CLIP ↑</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td rowspan="6"><strong>COCO2014-30K</strong></td>
-              <td>HART</td>
-              <td>0.262</td><td>0.518</td><td>27.46</td><td>0.310</td>
-            </tr>
-            <tr>
-              <td><strong>+Ours (DiverseVAR)</strong></td>
-              <td><strong>0.293</strong></td><td><strong>0.557</strong></td><td><strong>25.67</strong></td><td>0.310</td>
-            </tr>
-            <tr>
-              <td>Infinity-2B</td>
-              <td>0.316</td>
-              <td>0.651</td>
-              <td>28.48</td>
-              <td>0.313</td>
-            </tr>
-            <tr>
-              <td><strong>+Ours (DiverseVAR)</strong></td>
-              <td><strong>0.385</strong></td>
-              <td><strong>0.690</strong></td>
-              <td><strong>22.96</strong></td>
-              <td>0.313</td>
-            </tr>
-            <tr>
-              <td>Infinity-8B</td>
-              <td>0.451</td>
-              <td>0.740</td>
-              <td>18.79</td>
-              <td>0.319</td>
-            </tr>
-            <tr>
-              <td><strong>+Ours (DiverseVAR)</strong></td>
-              <td><strong>0.497</strong></td>
-              <td><strong>0.748</strong></td>
-              <td><strong>14.26</strong></td>
-              <td>0.315</td>
-            </tr>
+<main class="wrap">
 
-            <tr>
-              <td rowspan="6"><strong>COCO2017-5K</strong></td>
-              <td>HART</td>
-              <td>0.345</td><td>0.728</td><td>37.71</td><td>0.309</td>
-            </tr>
-            <tr>
-              <td><strong>+Ours (DiverseVAR)</strong></td>
-              <td><strong>0.480</strong></td><td><strong>0.766</strong></td><td><strong>33.21</strong></td><td>0.309</td>
-            </tr>
-            <tr>
-              <td>Infinity-2B</td>
-              <td>0.408</td>
-              <td>0.832</td>
-              <td>39.01</td>
-              <td>0.313</td>
-            </tr>
-            <tr>
-              <td><strong>+Ours (DiverseVAR)</strong></td>
-              <td><strong>0.480</strong></td>
-              <td><strong>0.860</strong></td>
-              <td><strong>33.39</strong></td>
-              <td>0.313</td>
-            </tr>
-            <tr>
-              <td>Infinity-8B</td>
-              <td>0.563</td>
-              <td>0.892</td>
-              <td>29.47</td>
-              <td>0.319</td>
-            </tr>
-            <tr>
-              <td><strong>+Ours (DiverseVAR)</strong></td>
-              <td><strong>0.585</strong></td>
-              <td>0.892</td>
-              <td><strong>25.01</strong></td>
-              <td>0.316</td>
-            </tr>
-          </tbody>
-        </table>
+<!-- ======================= ABSTRACT ======================= -->
+<section id="abstract">
+  <div class="eyebrow">Abstract</div>
+  <h2>Diversity is already in the model. It is just hidden.</h2>
+  <p class="lead">
+    Visual Autoregressive (VAR) models predict images scale by scale and are fast and high-fidelity, but text-to-image VAR models
+    such as Infinity suffer from <b>diversity collapse</b>: different seeds of one prompt give almost the same image, much like
+    few-step distilled diffusion models. We show that the diversity is decided at the <b>early scales</b> and is governed by a
+    <b>pivotal component</b> of the feature map. <b>DiverseVAR</b> suppresses this component in the model input and amplifies it
+    in the model output, which restores the diversity of VAR models <b>without any training</b>, with negligible cost in quality.
+  </p>
+  <div class="grid3" style="margin-top:28px">
+    <div class="card"><div class="num r">+24%</div><h4>Per-prompt LPIPS</h4><p>0.431 → 0.536 on Infinity-2B, over 1000 COCO prompts × 10 seeds.</p></div>
+    <div class="card"><div class="num">−5.5</div><h4>FID on COCO2014-30K</h4><p>28.48 → 22.96 on Infinity-2B with the same CLIP Score (0.313).</p></div>
+    <div class="card"><div class="num">+5.4%</div><h4>Latency, no training</h4><p>Only two SVDs on 16- and 36-token maps; no extra modules or weights.</p></div>
+  </div>
+</section>
 
-        <h3>Per-prompt diversity</h3>
-        <p>
-          Following CADS, we generate 10 samples for each of 1000 COCO 2017 prompts with identical seeds for the vanilla model
-          and DiverseVAR. DiverseVAR improves all four per-prompt diversity metrics on 98.3%–100% of the prompts while keeping
-          the CLIP Score unchanged; the higher DINO structural distance shows that it diversifies structure, not only appearance.
-        </p>
-        <table>
-          <thead>
-            <tr><th>Model</th><th>Method</th><th>LPIPS ↑</th><th>MSS ↓</th><th>Vendi ↑</th><th>DINO ↑</th><th>CLIP ↑</th></tr>
-          </thead>
-          <tbody>
-            <tr><td rowspan="2"><strong>Infinity-2B</strong></td><td>Vanilla</td><td>0.431</td><td>0.535</td><td>5.44</td><td>0.144</td><td>0.313</td></tr>
-            <tr><td><strong>+Ours (DiverseVAR)</strong></td><td><strong>0.536</strong></td><td><strong>0.391</strong></td><td><strong>7.26</strong></td><td><strong>0.171</strong></td><td>0.313</td></tr>
-          </tbody>
-        </table>
+<!-- ======================= MOTIVATION ======================= -->
+<section id="motivation">
+  <div class="eyebrow">Motivation</div>
+  <h2>When is the structure of a VAR image decided?</h2>
+  <p class="lead">
+    We decode the intermediate predictions of Infinity at every scale and track their DINO features. The layout of the image is
+    already fixed after the first few scales; the later scales mainly add high-frequency details.
+  </p>
+  <figure class="fig">
+    <a class="zoom" href="static/fig/scales_dino.jpg"><img src="static/fig/scales_dino.jpg" alt="Samples across scales and their DINO features" loading="lazy"></a>
+    <figcaption>Samples across all scales (top) and their DINO features (bottom).</figcaption>
+  </figure>
+  <figure class="fig">
+    <a class="zoom" href="static/fig/structure_freq.jpg"><img src="static/fig/structure_freq.jpg" alt="Structure evolution and frequency statistics" loading="lazy"></a>
+    <figcaption><b>Left:</b> structure changes over the scale steps. <b>Right:</b> relative log amplitude of frequency components at different scales. Structure forms mostly in the early scales.</figcaption>
+  </figure>
+</section>
 
-        <p class="pill-note">
-          ↑: Higher is better. ↓: Lower is better.
-        </p>
-      </section>
+<!-- ======================= ANALYSIS ======================= -->
+<section id="analysis">
+  <div class="eyebrow">Analysis</div>
+  <h2>What controls diversity at the early scales?</h2>
+  <p class="lead">
+    We split the early-scale tokens into a <b>pivotal</b> part and an <b>auxiliary</b> part. Zeroing the pivotal tokens changes the
+    image completely, while zeroing the auxiliary tokens barely matters. In the singular spectrum, this pivotal component is carried
+    by the <b>dominant singular values</b>, which gives a simple handle to control diversity.
+  </p>
+  <div class="tabs">
+    <button class="tab on" data-pane="ana-zero">Zeroing tokens</button>
+    <button class="tab" data-pane="ana-stats">Structure &amp; semantics</button>
+    <button class="tab" data-pane="ana-svd">Dominant singular values</button>
+  </div>
+  <div class="pane on" id="ana-zero">
+    <figure class="fig"><a class="zoom" href="static/fig/zeroing.jpg"><img src="static/fig/zeroing.jpg" alt="Zeroing pivotal or auxiliary tokens" loading="lazy"></a>
+    <figcaption>Zeroing the pivotal (top) or auxiliary (bottom) tokens at all scales except the first (columns 1–12), with the vanilla result in the last column.</figcaption></figure>
+  </div>
+  <div class="pane" id="ana-stats">
+    <figure class="fig"><a class="zoom" href="static/fig/zeroing_stats.jpg"><img src="static/fig/zeroing_stats.jpg" alt="Structural and semantic evaluation" loading="lazy"></a>
+    <figcaption>Structural (left) and semantic (right) evaluation when the pivotal and auxiliary tokens are zeroed out.</figcaption></figure>
+  </div>
+  <div class="pane" id="ana-svd">
+    <figure class="fig"><a class="zoom" href="static/fig/singular.jpg" style="max-width:760px;margin:auto"><img src="static/fig/singular.jpg" alt="Dominant singular values" loading="lazy"></a>
+    <figcaption style="text-align:center">The dominant singular values correspond to the pivotal component and influence diversity.</figcaption></figure>
+  </div>
+</section>
 
-      <!-- Generalization -->
-      <section id="generalization">
-        <h2>🎬 Beyond Infinity: HART, Video, and Class-Conditional VAR</h2>
-        <p>
-          DiverseVAR is training-free and transfers to other next-scale generators. For models whose early-scale singular values
-          are much larger than those of Infinity, we apply SSR and SAR to the normalized singular values <code>σ / σ<sub>max</sub></code>.
-        </p>
+<!-- ======================= METHOD ======================= -->
+<section id="method">
+  <div class="eyebrow">Method</div>
+  <h2>Suppress at the input, amplify at the output.</h2>
+  <p class="lead">
+    DiverseVAR adds two training-free operators to each block chunk at the early scales (4×4 and 6×6 for Infinity). Both act on the
+    singular values σ of the feature map and leave the later scales untouched.
+  </p>
+  <figure class="fig">
+    <a class="zoom" href="static/framework.jpg"><img src="static/framework.jpg" alt="DiverseVAR framework" loading="lazy"></a>
+    <figcaption>Overview of DiverseVAR. Diversity is encouraged at the early scales, while the standard VAR inference is kept at the later scales.</figcaption>
+  </figure>
+  <div class="grid2">
+    <div class="card">
+      <span class="tag">Input</span><h4 style="display:inline">Soft-Suppression Regularization (SSR)</h4>
+      <div class="formula">σ̂ = α · e<sup>−βσ</sup> · σ</div>
+      <p>Softly suppresses the dominant singular values of the block input, which weakens the pivotal component and lets different seeds lead to different structures.</p>
+    </div>
+    <div class="card">
+      <span class="tag r">Output</span><h4 style="display:inline">Soft-Amplification Regularization (SAR)</h4>
+      <div class="formula">σ̃ = α̂ · e<sup>β̂σ̂</sup> · σ̂</div>
+      <p>Amplifies the dominant singular values of the block output, which keeps the prediction sharp and restores text alignment, e.g. object counts.</p>
+    </div>
+  </div>
+  <figure class="fig">
+    <a class="zoom" href="static/fig/ssr_sar_logits.jpg"><img src="static/fig/ssr_sar_logits.jpg" alt="Why SAR is needed" loading="lazy"></a>
+    <figcaption><b>Why SAR?</b> With SSR alone, the samples can miss the count in the prompt (e.g. “<b>A hot air balloon</b> floating above the clouds”). Right: logits distributions of the vanilla model, SSR, and SSR + SAR.</figcaption>
+  </figure>
+  <div class="callout">
+    <b>Default setting (Infinity):</b> α = α̂ = 1, β = 0.01, β̂ = 0.001, scales 2–3, all 8 block chunks.
+    For models with much larger singular values (HART, InfinityStar, VAR-d16), we use the normalized form with σ / σ<sub>max</sub>.
+  </div>
+</section>
 
-        <div class="figure">
-          <img src="static/video_infinitystar.jpg" alt="DiverseVAR on InfinityStar">
-          <div>
-            Text-to-video with InfinityStar-8B (480p, 5 s). Frames 0, 40, and 80 of four videos per prompt with identical seeds.
-            DiverseVAR varies pose, viewpoint, camera distance, and scene layout, while the vanilla videos share nearly the same composition.
-          </div>
-        </div>
+<!-- ======================= GALLERY ======================= -->
+<section id="gallery">
+  <div class="eyebrow">Generated results</div>
+  <h2>More samples, more prompts.</h2>
+  <p class="lead">All comparisons use identical seeds for the vanilla model and DiverseVAR, without cherry-picking within a prompt. Click any figure to enlarge it.</p>
+  <div class="tabs">
+    <button class="tab on" data-pane="g-a">Animals</button>
+    <button class="tab" data-pane="g-b">People &amp; art</button>
+    <button class="tab" data-pane="g-c">Scenes</button>
+    <button class="tab" data-pane="g-cx">Complex prompts</button>
+    <button class="tab" data-pane="g-mj">MJHQ aesthetic</button>
+    <button class="tab" data-pane="g-ar">Aspect ratios</button>
+    <button class="tab" data-pane="g-lp">Long prompts</button>
+  </div>
+  <div class="pane on" id="g-a"><figure class="fig"><a class="zoom" href="static/fig/more_a.jpg"><img src="static/fig/more_a.jpg" alt="More samples A" loading="lazy"></a>
+    <figcaption>Vanilla (rows 1, 3) vs. DiverseVAR (rows 2, 4). Prompts: “A very cute cat near a bunch of birds”, “A cat standing on a hill”, “A photo of a cute rabbit holding a cup of coffee in a cafe”, “A cinematic shot of a little pig priest wearing sunglasses”, “A dog covered in vines”, “Cute grey cat, digital oil painting by Monet”.</figcaption></figure></div>
+  <div class="pane" id="g-b"><figure class="fig"><a class="zoom" href="static/fig/more_b.jpg"><img src="static/fig/more_b.jpg" alt="More samples B" loading="lazy"></a>
+    <figcaption>Vanilla (rows 1, 3) vs. DiverseVAR (rows 2, 4). Prompts include “An astronaut riding a horse on the moon, oil painting by Van Gogh”, “Full body shot, a French woman, photography, French streets”, and “A boy and a girl fall in love”.</figcaption></figure></div>
+  <div class="pane" id="g-c"><figure class="fig"><a class="zoom" href="static/fig/more_c.jpg"><img src="static/fig/more_c.jpg" alt="More samples C" loading="lazy"></a>
+    <figcaption>Vanilla (rows 1, 3) vs. DiverseVAR (rows 2, 4). Prompts: “A table with a light on over it”, “A library filled with warm yellow light”, “A villa standing on a hill”, “A train crossing a bridge over a canyon”, “A bridge stretching over a calm river”, “A temple surrounded by flowers”.</figcaption></figure></div>
+  <div class="pane" id="g-cx"><figure class="fig"><a class="zoom" href="static/fig/complex_prompts.jpg"><img src="static/fig/complex_prompts.jpg" alt="Complex prompts" loading="lazy"></a>
+    <figcaption>Structural diversity under complex prompts. Vanilla (top) and DiverseVAR (bottom) with the same seeds 0–7.</figcaption></figure></div>
+  <div class="pane" id="g-mj"><figure class="fig"><a class="zoom" href="static/fig/mjhq_vis.jpg" style="max-width:760px;margin:auto"><img src="static/fig/mjhq_vis.jpg" alt="MJHQ prompts" loading="lazy"></a>
+    <figcaption style="text-align:center">High-quality aesthetic prompts from MJHQ-30K (five categories), Infinity-2B, seeds 0–4. DiverseVAR varies layout, viewpoint, and pose while keeping the visual quality.</figcaption></figure></div>
+  <div class="pane" id="g-ar"><figure class="fig"><a class="zoom" href="static/fig/aspect.jpg"><img src="static/fig/aspect.jpg" alt="Aspect ratios" loading="lazy"></a>
+    <figcaption>Different aspect ratios. DiverseVAR keeps the aspect-ratio capability of the vanilla model and produces more diverse samples.</figcaption></figure></div>
+  <div class="pane" id="g-lp"><figure class="fig"><a class="zoom" href="static/fig/long_prompt.jpg"><img src="static/fig/long_prompt.jpg" alt="Long prompts" loading="lazy"></a>
+    <figcaption>Long, detailed prompts.</figcaption></figure></div>
+</section>
 
-        <div class="figure">
-          <img src="static/hart_seeds.jpg" alt="DiverseVAR on HART">
-          <div>
-            HART-0.7B with consecutive seeds 0–29 for the vanilla model (top three rows) and DiverseVAR (bottom three rows), without any selection.
-          </div>
-        </div>
+<!-- ======================= RESULTS ======================= -->
+<section id="results">
+  <div class="eyebrow">Quantitative results</div>
+  <h2>More diversity, same alignment.</h2>
+  <div class="tabs">
+    <button class="tab on" data-pane="r-coco">COCO FID / Recall</button>
+    <button class="tab" data-pane="r-pp">Per-prompt diversity</button>
+    <button class="tab" data-pane="r-bench">GenEval &amp; DPG</button>
+    <button class="tab" data-pane="r-samp">vs. sampling tricks</button>
+    <button class="tab" data-pane="r-park">vs. Park et al.</button>
+    <button class="tab" data-pane="r-cost">Overhead</button>
+  </div>
 
-        <div class="figure">
-          <img src="static/var_imagenet.jpg" alt="DiverseVAR on class-conditional VAR">
-          <div>
-            Class-conditional VAR-d16 on ImageNet 256×256, on some of its least diverse classes.
-          </div>
-        </div>
-      </section>
+  <div class="pane on" id="r-coco">
+    <div class="tbl"><table>
+      <tr><th>Dataset</th><th>Method</th><th>Recall ↑</th><th>Cov. ↑</th><th>FID ↓</th><th>CLIP ↑</th></tr>
+      <tr class="grp"><td colspan="6">COCO2014-30K</td></tr>
+      <tr><td></td><td>HART</td><td>0.262</td><td>0.518</td><td>27.46</td><td>0.310</td></tr>
+      <tr class="ours"><td></td><td>+ DiverseVAR</td><td class="best">0.293</td><td class="best">0.557</td><td class="best">25.67</td><td>0.310</td></tr>
+      <tr><td></td><td>Infinity-2B</td><td>0.316</td><td>0.651</td><td>28.48</td><td>0.313</td></tr>
+      <tr class="ours"><td></td><td>+ DiverseVAR</td><td class="best">0.385</td><td class="best">0.690</td><td class="best">22.96</td><td>0.313</td></tr>
+      <tr><td></td><td>Infinity-8B</td><td>0.451</td><td>0.740</td><td>18.79</td><td>0.319</td></tr>
+      <tr class="ours"><td></td><td>+ DiverseVAR</td><td class="best">0.497</td><td class="best">0.748</td><td class="best">14.26</td><td>0.315</td></tr>
+      <tr class="grp"><td colspan="6">COCO2017-5K</td></tr>
+      <tr><td></td><td>HART</td><td>0.345</td><td>0.728</td><td>37.71</td><td>0.309</td></tr>
+      <tr class="ours"><td></td><td>+ DiverseVAR</td><td class="best">0.480</td><td class="best">0.766</td><td class="best">33.21</td><td>0.309</td></tr>
+      <tr><td></td><td>Infinity-2B</td><td>0.408</td><td>0.832</td><td>39.01</td><td>0.313</td></tr>
+      <tr class="ours"><td></td><td>+ DiverseVAR</td><td class="best">0.480</td><td class="best">0.860</td><td class="best">33.39</td><td>0.313</td></tr>
+      <tr><td></td><td>Infinity-8B</td><td>0.563</td><td>0.892</td><td>29.47</td><td>0.319</td></tr>
+      <tr class="ours"><td></td><td>+ DiverseVAR</td><td class="best">0.585</td><td>0.892</td><td class="best">25.01</td><td>0.316</td></tr>
+    </table></div>
+  </div>
 
-      <!-- Code -->
-      <section id="code">
-        <h2>🚀 Code</h2>
-        <p>
-          The code for Infinity (text-to-image) and InfinityStar (text-to-video), together with all evaluation scripts, is available at
-          <a href="https://github.com/wangtong627/DiverseVAR">github.com/wangtong627/DiverseVAR</a>.
-        </p>
-        <pre><code>cd infinity
+  <div class="pane" id="r-pp">
+    <p>Following CADS, we generate 10 samples for each of 1000 COCO2017 prompts with identical seeds. DiverseVAR improves all four
+    diversity metrics on 98.3%–100% of the prompts, and the higher DINO structural distance shows that it changes structure, not only appearance.</p>
+    <div class="tbl"><table>
+      <tr><th>Model</th><th>Method</th><th>LPIPS ↑</th><th>MSS ↓</th><th>Vendi ↑</th><th>DINO ↑</th><th>CLIP ↑</th></tr>
+      <tr><td>Infinity-2B</td><td>Vanilla</td><td>0.431</td><td>0.535</td><td>5.44</td><td>0.144</td><td>0.313</td></tr>
+      <tr class="ours"><td></td><td>+ DiverseVAR</td><td class="best">0.536</td><td class="best">0.391</td><td class="best">7.26</td><td class="best">0.171</td><td>0.313</td></tr>
+    </table></div>
+  </div>
+
+  <div class="pane" id="r-bench">
+    <p>Text alignment stays at the level of the vanilla models on GenEval and DPG.</p>
+    <div class="tbl"><table>
+      <tr><th>Method</th><th>Params</th><th>Two Obj.</th><th>Position</th><th>Color Attri.</th><th>GenEval ↑</th><th>DPG Global</th><th>DPG Relation</th><th>DPG ↑</th></tr>
+      <tr><td>HART</td><td>0.7B</td><td>0.50</td><td>0.16</td><td>0.82</td><td>0.48</td><td>81.76</td><td>87.50</td><td>74.76</td></tr>
+      <tr class="ours"><td>+ DiverseVAR</td><td>0.7B</td><td>0.48</td><td>0.16</td><td>0.82</td><td>0.49</td><td>83.28</td><td>87.74</td><td>74.48</td></tr>
+      <tr><td>Infinity-2B</td><td>2.0B</td><td>0.84</td><td>0.45</td><td>0.55</td><td>0.73</td><td>84.80</td><td>93.04</td><td>82.97</td></tr>
+      <tr class="ours"><td>+ DiverseVAR</td><td>2.0B</td><td>0.85</td><td>0.41</td><td>0.53</td><td>0.70</td><td>85.11</td><td>92.26</td><td>83.02</td></tr>
+      <tr><td>Infinity-8B</td><td>8.0B</td><td>0.90</td><td>0.61</td><td>0.68</td><td>0.79</td><td>85.10</td><td>94.50</td><td>86.60</td></tr>
+      <tr class="ours"><td>+ DiverseVAR</td><td>8.0B</td><td>0.89</td><td>0.59</td><td>0.66</td><td>0.76</td><td>84.80</td><td>94.93</td><td>86.78</td></tr>
+    </table></div>
+  </div>
+
+  <div class="pane" id="r-samp">
+    <p>Raising the sampling temperature τ, changing top-p, or lowering CFG barely improves diversity. DiverseVAR reaches a diversity level that
+    none of these baselines attain; a milder setting (β = 0.007) matches the GenEval of τ = 3 with clearly higher diversity.</p>
+    <figure class="fig"><a class="zoom" href="static/fig/tradeoff.jpg" style="max-width:820px;margin:auto"><img src="static/fig/tradeoff.jpg" alt="Diversity-quality trade-off" loading="lazy"></a>
+    <figcaption style="text-align:center">Diversity–quality trade-off on Infinity-2B: GenEval (x) vs. DINO structural distance (left) or LPIPS (right).</figcaption></figure>
+    <div class="tbl"><table>
+      <tr><th>Setting (Infinity-2B, 200 prompts × 10 seeds)</th><th>LPIPS ↑</th><th>MSS ↓</th><th>Vendi ↑</th><th>DINO ↑</th><th>CLIP ↑</th><th>GenEval ↑</th></tr>
+      <tr><td>Vanilla (τ=1, p=0.97, CFG=4)</td><td>0.433</td><td>0.533</td><td>5.47</td><td>0.142</td><td>0.317</td><td>0.73</td></tr>
+      <tr><td>τ = 1.5</td><td>0.459</td><td>0.508</td><td>5.78</td><td>0.147</td><td>0.317</td><td>0.74</td></tr>
+      <tr><td>τ = 2</td><td>0.474</td><td>0.489</td><td>6.02</td><td>0.149</td><td>0.317</td><td>0.73</td></tr>
+      <tr><td>τ = 3</td><td>0.492</td><td>0.471</td><td>6.24</td><td>0.150</td><td>0.317</td><td>0.72</td></tr>
+      <tr><td>p = 0.9</td><td>0.423</td><td>0.544</td><td>5.34</td><td>0.140</td><td>0.317</td><td>0.73</td></tr>
+      <tr><td>p = 1.0</td><td>0.435</td><td>0.531</td><td>5.49</td><td>0.143</td><td>0.317</td><td>0.72</td></tr>
+      <tr><td>CFG = 2</td><td>0.455</td><td>0.499</td><td>5.90</td><td>0.150</td><td>0.315</td><td>0.71</td></tr>
+      <tr><td>CFG = 3</td><td>0.441</td><td>0.523</td><td>5.59</td><td>0.146</td><td>0.316</td><td>0.73</td></tr>
+      <tr><td>DiverseVAR (β = 0.007)</td><td>0.506</td><td>0.437</td><td>6.67</td><td>0.160</td><td>0.317</td><td>0.72</td></tr>
+      <tr class="ours"><td>DiverseVAR (default)</td><td class="best">0.537</td><td class="best">0.390</td><td class="best">7.28</td><td class="best">0.168</td><td>0.317</td><td>0.70</td></tr>
+    </table></div>
+  </div>
+
+  <div class="pane" id="r-park">
+    <p>Comparison with the concurrent training-free method of Park et al. (official code, default setting) on 20 representative COCO2017
+    prompts × seeds 0–9. The diversity is comparable, while DiverseVAR has a higher CLIP Score and ImageReward and a much lower overhead.</p>
+    <div class="tbl"><table>
+      <tr><th>Method (Infinity-2B)</th><th>LPIPS ↑</th><th>MSS ↓</th><th>Vendi ↑</th><th>DINO ↑</th><th>CLIP ↑</th><th>ImageReward ↑</th></tr>
+      <tr><td>Vanilla</td><td>0.449</td><td>0.552</td><td>5.24</td><td>0.138</td><td>0.318</td><td class="best">1.286</td></tr>
+      <tr><td>Park et al.</td><td class="best">0.569</td><td class="best">0.398</td><td>7.08</td><td>0.163</td><td>0.314</td><td>1.124</td></tr>
+      <tr class="ours"><td>DiverseVAR</td><td>0.552</td><td>0.404</td><td class="best">7.10</td><td class="best">0.164</td><td class="best">0.320</td><td>1.218</td></tr>
+    </table></div>
+    <figure class="fig"><a class="zoom" href="static/fig/park_cmp_1.jpg"><img src="static/fig/park_cmp_1.jpg" alt="Comparison with Park et al." loading="lazy"></a>
+    <figcaption>Vanilla Infinity-2B, Park et al., and DiverseVAR with the same seeds 0–9.</figcaption></figure>
+    <figure class="fig"><a class="zoom" href="static/fig/noise_fail.jpg" style="max-width:760px;margin:auto"><img src="static/fig/noise_fail.jpg" alt="Random feature noise vs DiverseVAR" loading="lazy"></a>
+    <figcaption style="text-align:center"><b>Is it just noise?</b> Random feature noise at matched DINO diversity distorts objects or breaks attributes (e.g. a white toilet for “a black toilet”), while DiverseVAR keeps the semantics.</figcaption></figure>
+  </div>
+
+  <div class="pane" id="r-cost">
+    <p>The operators act only on the 4×4 and 6×6 scales, so each SVD is on a 16×2048 or 36×2048 matrix. Measured on an A100 40 GB, 1024×1024, batch size 1.</p>
+    <div class="tbl"><table>
+      <tr><th>Method (Infinity-2B)</th><th>Training-free</th><th>Extra modules</th><th>Latency (s) ↓</th><th>Overhead ↓</th><th>Peak memory (GB) ↓</th></tr>
+      <tr><td>Vanilla</td><td>–</td><td>–</td><td>1.831</td><td>–</td><td>15.75</td></tr>
+      <tr><td>Park et al.<sup>†</sup></td><td>✓</td><td>Encoding + regeneration</td><td>2.232</td><td>+24.3%</td><td>15.93</td></tr>
+      <tr class="ours"><td>DiverseVAR</td><td>✓</td><td>None</td><td class="best">1.931</td><td class="best">+5.4%</td><td class="best">15.75</td></tr>
+    </table></div>
+    <p class="note">† Measured with its official code base on the same GPU; overhead relative to its own vanilla baseline (1.796 s).</p>
+  </div>
+</section>
+
+<!-- ======================= BEYOND ======================= -->
+<section id="beyond">
+  <div class="eyebrow">Generalization</div>
+  <h2>Does it work beyond Infinity?</h2>
+  <p class="lead">DiverseVAR is training-free and transfers to other next-scale generators: the image model HART, the video model
+  InfinityStar, and class-conditional VAR on ImageNet.</p>
+  <div class="tabs">
+    <button class="tab on" data-pane="b-video">Video · InfinityStar-8B</button>
+    <button class="tab" data-pane="b-hart">HART-0.7B</button>
+    <button class="tab" data-pane="b-var">ImageNet · VAR</button>
+  </div>
+
+  <div class="pane on" id="b-video">
+    <figure class="fig"><a class="zoom" href="static/video_infinitystar.jpg"><img src="static/video_infinitystar.jpg" alt="InfinityStar video" loading="lazy"></a>
+    <figcaption>Text-to-video with InfinityStar-8B (480p, 5 s). Frames 0, 40, and 80 of four videos per prompt with identical seeds. DiverseVAR varies pose, viewpoint, camera distance, and layout.</figcaption></figure>
+    <p>SSR and SAR are applied to scales 2–6 of the first clip only (normalized, β = 0.80, β̂ = 0.040); the later clips follow the diversified first clip. 50 VBench prompts × 4 seeds:</p>
+    <div class="tbl"><table>
+      <tr><th>Frame</th><th>Method</th><th>LPIPS ↑</th><th>MSS ↓</th><th>Vendi ↑</th><th>DINO ↑</th><th>CLIP ↑</th><th>ImageReward ↑</th></tr>
+      <tr><td>0</td><td>Vanilla</td><td>0.369</td><td>0.693</td><td>2.57</td><td>0.132</td><td>–</td><td>–</td></tr>
+      <tr class="ours"><td>0</td><td>+ DiverseVAR</td><td class="best">0.445</td><td class="best">0.630</td><td class="best">2.87</td><td class="best">0.149</td><td>–</td><td>–</td></tr>
+      <tr><td>40</td><td>Vanilla</td><td>0.400</td><td>0.674</td><td>2.66</td><td>0.140</td><td>0.309</td><td>0.758</td></tr>
+      <tr class="ours"><td>40</td><td>+ DiverseVAR</td><td class="best">0.460</td><td class="best">0.622</td><td class="best">2.91</td><td class="best">0.153</td><td>0.308</td><td>0.724</td></tr>
+      <tr><td>80</td><td>Vanilla</td><td>0.438</td><td>0.652</td><td>2.76</td><td>0.149</td><td>–</td><td>–</td></tr>
+      <tr class="ours"><td>80</td><td>+ DiverseVAR</td><td class="best">0.478</td><td class="best">0.611</td><td class="best">2.95</td><td class="best">0.159</td><td>–</td><td>–</td></tr>
+    </table></div>
+  </div>
+
+  <div class="pane" id="b-hart">
+    <figure class="fig"><a class="zoom" href="static/hart_seeds.jpg"><img src="static/hart_seeds.jpg" alt="HART seeds 0-29" loading="lazy"></a>
+    <figcaption>HART-0.7B with consecutive seeds 0–29: vanilla (top three rows) and DiverseVAR (bottom three rows), without any selection.</figcaption></figure>
+    <p>On HART (normalized operators, β = 0.20, β̂ = 0.020), the per-prompt LPIPS rises from 0.614 to 0.671 and the Vendi Score from 7.76 to
+    8.61 on 200 COCO2017 prompts × 10 seeds, with CLIP Score 0.311 vs. 0.306. The gain mainly comes from appearance (background, lighting, color, clothing).</p>
+  </div>
+
+  <div class="pane" id="b-var">
+    <figure class="fig"><a class="zoom" href="static/var_imagenet.jpg"><img src="static/var_imagenet.jpg" alt="Class-conditional VAR" loading="lazy"></a>
+    <figcaption>Class-conditional VAR-d16 on ImageNet 256×256, on some of its least diverse classes.</figcaption></figure>
+    <p>Class-conditional VAR is already highly diverse (per-class LPIPS 0.730 vs. 0.431 for Infinity-2B). On the 50 least diverse classes
+    (selected on held-out seeds), DiverseVAR increases the Vendi Score on 36 of 50 classes for VAR-d16 (Wilcoxon p = 0.003), while the CLIP Score and ImageReward are unchanged.</p>
+    <div class="tbl"><table>
+      <tr><th>Classes</th><th>Method</th><th>LPIPS ↑</th><th>MSS ↓</th><th>Vendi ↑</th><th>DINO ↑</th><th>CLIP ↑</th><th>ImageReward ↑</th></tr>
+      <tr><td>Least diverse 50</td><td>VAR-d16</td><td>0.657</td><td>0.246</td><td>8.85</td><td>0.220</td><td>0.325</td><td>0.227</td></tr>
+      <tr class="ours"><td></td><td>+ DiverseVAR</td><td>0.657</td><td class="best">0.241</td><td class="best">8.94</td><td>0.209</td><td>0.324</td><td>0.226</td></tr>
+      <tr><td></td><td>VAR-d30</td><td>0.671</td><td>0.194</td><td>9.36</td><td>0.209</td><td>0.321</td><td>0.096</td></tr>
+      <tr class="ours"><td></td><td>+ DiverseVAR</td><td>0.670</td><td class="best">0.193</td><td class="best">9.39</td><td>0.199</td><td>0.318</td><td>0.040</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<!-- ======================= CODE ======================= -->
+<section id="code">
+  <div class="eyebrow">Code</div>
+  <h2>One flag to turn it on.</h2>
+  <p>The code for <b>Infinity</b> (text-to-image) and <b>InfinityStar</b> (text-to-video), with the per-prompt diversity, GenEval, DPG, and
+  COCO evaluation scripts, is at <a href="https://github.com/wangtong627/DiverseVAR">github.com/wangtong627/DiverseVAR</a>.</p>
+  <div class="codebox"><button class="copy">Copy</button><pre><code>cd infinity
 python tools/run_infinity.py --pn 1M --model_type infinity_2b --model_path weights/infinity_2b_reg.pth \
   --vae_type 32 --vae_path weights/infinity_vae_d32reg.pth --text_encoder_ckpt weights/flan-t5-xl \
   --add_lvl_embeding_only_first_block 1 --rope2d_each_sa_layer 1 --rope2d_normalized_by_hw 2 \
   --use_scale_schedule_embedding 0 --use_bit_label 1 --cfg 4 --tau 1 --cfg_insertion_layer 0 \
-  --prompt "a photo of a corgi on the beach" --seed 0 --save_file outputs/diversevar.jpg --diversevar 1</code></pre>
-      </section>
+  --prompt "a photo of a corgi on the beach" --seed 0 --save_file outputs/diversevar.jpg \
+  --diversevar 1</code></pre></div>
+</section>
 
-      <!-- Citation -->
-      <section id="citation">
-        <h2>📄 Citation</h2>
-        <p>
-          Please cite our paper if you find this work useful for your research:
-        </p>
-
-        <pre><code>@inproceedings{wang2027hidden,
+<!-- ======================= CITATION ======================= -->
+<section id="citation">
+  <div class="eyebrow">Citation</div>
+  <h2>BibTeX</h2>
+  <div class="codebox"><button class="copy">Copy BibTeX</button><pre><code>@inproceedings{wang2027hidden,
   title     = {Hidden in Plain Sight: Recovering Latent Generative Diversity in Visual Autoregressive Models},
   author    = {Wang, Tong and Li, Senmao and Yang, Guanyu and Liu, Nian and Wang, Kai and Wang, Yaxing and Shaker, Abdelrahman M and Khan, Salman and Khan, Fahad Shahbaz},
   booktitle = {International Conference on Learning Representations (ICLR)},
   year      = {2027}
-}</code></pre>
-      </section>
+}</code></pre></div>
+</section>
 
-    </div>
-  </main>
+</main>
 
-  <footer>
-    Copyright © Tong Wang et al.
-  </footer>
+<footer>
+  <div class="wrap">
+    <span>DiverseVAR · ICLR 2027 · © Tong Wang et al.</span>
+    <a href="#top">Back to top ↑</a>
+  </div>
+</footer>
+
+<div id="lb"><img alt=""></div>
+
+<script>
+// ---- interactive teaser ----
+const P=[
+ ["Infinity-2B","A man in a clown mask eating a donut"],
+ ["Infinity-2B","A cat wearing a Halloween costume"],
+ ["Infinity-2B","Golden Gate Bridge at sunset, glowing sky, ..."],
+ ["Infinity-2B","A palace under the sunset"],
+ ["Infinity-8B","A cool astronaut floating in space"],
+ ["Infinity-8B","A cat riding a skateboard down a hill"],
+ ["HART","A bear wearing sunglasses on a sunny day"],
+ ["HART","A cat sitting on a window ledge watching rain"]];
+const short=["Clown","Halloween cat","Golden Gate","Palace","Astronaut","Skateboard cat","Bear (HART)","Rainy window (HART)"];
+const chips=document.getElementById('chips');
+let cur=0,timer;
+function show(i){
+  cur=i;
+  document.getElementById('imgV').src=`static/cmp/p${i}_v.jpg`;
+  document.getElementById('imgO').src=`static/cmp/p${i}_o.jpg`;
+  document.getElementById('labV').textContent=P[i][0];
+  document.getElementById('promptTxt').innerHTML=`<b>${P[i][0]}</b> · “${P[i][1]}” · 5 seeds`;
+  [...chips.children].forEach((c,k)=>c.classList.toggle('on',k===i));
+}
+short.forEach((s,i)=>{const b=document.createElement('button');b.className='chip';b.textContent=s;
+  b.onclick=()=>{clearInterval(timer);show(i)};chips.appendChild(b)});
+show(0);
+P.forEach((_,i)=>{new Image().src=`static/cmp/p${i}_v.jpg`;new Image().src=`static/cmp/p${i}_o.jpg`});
+timer=setInterval(()=>show((cur+1)%P.length),4000);
+document.querySelectorAll('#viewSeg button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#viewSeg button').forEach(x=>x.classList.toggle('on',x===b));
+  const v=b.dataset.v;
+  document.getElementById('stripV').style.display=v==='o'?'none':'';
+  document.getElementById('stripO').style.display=v==='v'?'none':'';
+});
+
+// ---- tabs ----
+document.querySelectorAll('.tabs').forEach(g=>{
+  g.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+    g.querySelectorAll('.tab').forEach(x=>{x.classList.toggle('on',x===t);
+      document.getElementById(x.dataset.pane).classList.toggle('on',x===t)});
+  });
+});
+
+// ---- lightbox ----
+const lb=document.getElementById('lb');
+document.querySelectorAll('a.zoom').forEach(a=>a.onclick=e=>{e.preventDefault();lb.querySelector('img').src=a.href;lb.classList.add('on')});
+lb.onclick=()=>lb.classList.remove('on');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('on')});
+
+// ---- copy ----
+document.querySelectorAll('.copy').forEach(b=>b.onclick=()=>{
+  navigator.clipboard.writeText(b.nextElementSibling.innerText);
+  const t=b.textContent;b.textContent='Copied ✓';setTimeout(()=>b.textContent=t,1500);
+});
+
+// ---- toc highlight ----
+const links=[...document.querySelectorAll('.toc a')];
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)
+  links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-40% 0px -55% 0px'});
+document.querySelectorAll('main section').forEach(s=>obs.observe(s));
+</script>
 </body>
 </html>
