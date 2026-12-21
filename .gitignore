@@ -16,3 +16,4 @@ third_party/
 *.ckpt
 *.mp4
 *.log
+!assets/video/*.mp4
