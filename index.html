@@ -48,7 +48,9 @@ code{font-family:"JetBrains Mono",monospace;font-size:.88em;background:var(--sof
 .demo{border:1px solid var(--line);border-radius:var(--radius);padding:14px;background:linear-gradient(180deg,#fafbff,#fff);box-shadow:0 10px 30px rgba(21,29,52,.06)}
 .strip{position:relative;border-radius:10px;overflow:hidden}
 .strip img{width:100%}
-.strip .lab{position:absolute;left:10px;top:10px;font-size:.75rem;font-weight:600;padding:3px 10px;border-radius:99px;background:rgba(21,29,52,.75);color:#fff;backdrop-filter:blur(4px)}
+.strip{display:flex;flex-direction:column-reverse;overflow:visible}
+.strip img{border-radius:10px}
+.strip .lab{align-self:flex-start;font-size:.75rem;font-weight:600;padding:2px 10px;margin-bottom:5px;border-radius:99px;background:rgba(21,29,52,.85);color:#fff}
 .strip.ours .lab{background:var(--ours)}
 .strip+.strip{margin-top:8px}
 .prompt{font-size:.88rem;color:var(--muted);margin:12px 2px 10px;min-height:2.6em}
