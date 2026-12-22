@@ -29,8 +29,7 @@
 
 ## 🎬 Video
 
-
-https://github.com/user-attachments/assets/fbcf213f-1652-48ac-b04d-3fb31e093f0e
+https://github.com/user-attachments/assets/891ea3ee-ad32-4d7a-8905-61bcd19002a4
 
 <p align="center"><em>A 1-minute overview of DiverseVAR (click to play).</em></p>
 
