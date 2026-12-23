@@ -14,6 +14,7 @@
 **ICLR 2027**
 
 [![arXiv](assets/badges/arxiv.svg)](https://arxiv.org/abs/2511.17074)
+[![中文版](https://img.shields.io/badge/Paper-中文版-c0392b.svg)](paper/DiverseVAR-zh.pdf)
 [![Website](assets/badges/website.svg)](https://wangtong627.github.io/DiverseVAR)
 </div>
 
